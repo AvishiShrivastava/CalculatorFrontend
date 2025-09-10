@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import "package:http/http.dart" as http;
 
 class CalculatorScreen extends StatefulWidget {
   @override
@@ -7,63 +6,104 @@ class CalculatorScreen extends StatefulWidget {
 }
 
 class _CalculatorScreenState extends State<CalculatorScreen> {
-  TextEditingController num1Controller = TextEditingController();
-  TextEditingController num2Controller = TextEditingController();
-  String result = "";
+  String _output = "0";
 
-  Future<void> calculate(String operation) async {
-    String url =
-        "http://10.0.2.2:8080/api/calculator/$operation?a=${num1Controller.text}&b=${num2Controller.text}";
-
-    try {
-      final response = await http.get(Uri.parse(url));
-
-      if (response.statusCode == 200) {
-        setState(() {
-          result = response.body;
-        });
+  // Example function to handle button presses (replace with your logic)
+  void _buttonPressed(String value) {
+    setState(() {
+      if (_output == "0") {
+        _output = value;
       } else {
-        setState(() {
-          result = "Error: ${response.statusCode}";
-        });
+        _output += value;
       }
-    } catch (e) {
-      setState(() {
-        result = "Failed to connect to backend";
-      });
-    }
+    });
+  }
+
+  Widget _buildButton(String text,
+      {Color bgColor = Colors.black54, Color textColor = Colors.white}) {
+    return Expanded(
+      child: Container(
+        margin: EdgeInsets.all(6),
+        child: ElevatedButton(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: bgColor,
+            padding: EdgeInsets.symmetric(vertical: 20),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            elevation: 5,
+          ),
+          onPressed: () => _buttonPressed(text),
+          child: Text(
+            text,
+            style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: textColor),
+          ),
+        ),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text("Spring Boot + Flutter Calculator")),
-      body: Padding(
-        padding: EdgeInsets.all(16),
+      backgroundColor: Colors.black,
+      body: SafeArea(
         child: Column(
+          mainAxisAlignment: MainAxisAlignment.end,
           children: [
-            TextField(
-              controller: num1Controller,
-              decoration: InputDecoration(labelText: "Enter first number"),
-              keyboardType: TextInputType.number,
+            // Display Screen
+            Container(
+              padding: EdgeInsets.all(20),
+              alignment: Alignment.bottomRight,
+              child: Text(
+                _output,
+                style: TextStyle(
+                  fontSize: 60,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
-            TextField(
-              controller: num2Controller,
-              decoration: InputDecoration(labelText: "Enter second number"),
-              keyboardType: TextInputType.number,
-            ),
-            SizedBox(height: 20),
-            Wrap(
-              spacing: 10,
+            Divider(color: Colors.white24),
+            // Buttons
+            Column(
               children: [
-                ElevatedButton(onPressed: () => calculate("add"), child: Text("+")),
-                ElevatedButton(onPressed: () => calculate("subtract"), child: Text("-")),
-                ElevatedButton(onPressed: () => calculate("multiply"), child: Text("×")),
-                ElevatedButton(onPressed: () => calculate("divide"), child: Text("÷")),
+                Row(
+                  children: [
+                    _buildButton("7"),
+                    _buildButton("8"),
+                    _buildButton("9"),
+                    _buildButton("÷", bgColor: Colors.orange),
+                  ],
+                ),
+                Row(
+                  children: [
+                    _buildButton("4"),
+                    _buildButton("5"),
+                    _buildButton("6"),
+                    _buildButton("×", bgColor: Colors.orange),
+                  ],
+                ),
+                Row(
+                  children: [
+                    _buildButton("1"),
+                    _buildButton("2"),
+                    _buildButton("3"),
+                    _buildButton("-", bgColor: Colors.orange),
+                  ],
+                ),
+                Row(
+                  children: [
+                    _buildButton("0", bgColor: Colors.black54),
+                    _buildButton(".", bgColor: Colors.black54),
+                    _buildButton("=", bgColor: Colors.orange),
+                    _buildButton("+", bgColor: Colors.orange),
+                  ],
+                ),
               ],
             ),
-            SizedBox(height: 20),
-            Text("Result: $result", style: TextStyle(fontSize: 22)),
           ],
         ),
       ),
